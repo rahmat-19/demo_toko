@@ -1,0 +1,10 @@
+<?php
+// CLI: php seed_data.php [jumlah_produk] [jumlah_pelanggan] [jumlah_transaksi]
+require __DIR__.'/config.php'; if(PHP_SAPI!=='cli')exit("Jalankan melalui terminal PHP CLI.\n");
+$np=max(0,(int)($argv[1]??1000));$nc=max(0,(int)($argv[2]??500));$ns=max(0,(int)($argv[3]??2000));
+$pdo->beginTransaction();try{$cats=$pdo->query('SELECT id FROM categories')->fetchAll(PDO::FETCH_COLUMN);if(!$cats)throw new RuntimeException('Import database.sql dahulu.');
+$p=$pdo->prepare('INSERT IGNORE INTO products(sku,name,category_id,price,stock) VALUES(?,?,?,?,?)');for($i=1;$i<=$np;$i++)$p->execute([sprintf('GENP%07d',$i),'Produk Demo '.$i,$cats[($i-1)%count($cats)],random_int(5000,2000000),random_int(0,300)]);
+$c=$pdo->prepare('INSERT IGNORE INTO customers(customer_code,name,email,city) VALUES(?,?,?,?)');$cities=['Tangerang Selatan','Jakarta','Depok','Bogor','Bekasi'];for($i=1;$i<=$nc;$i++)$c->execute([sprintf('GENC%07d',$i),'Pelanggan Demo '.$i,'pelanggan'.$i.'@example.test',$cities[$i%count($cities)]]);
+$products=$pdo->query('SELECT id FROM products')->fetchAll(PDO::FETCH_COLUMN);$customers=$pdo->query('SELECT id FROM customers')->fetchAll(PDO::FETCH_COLUMN);$s=$pdo->prepare("INSERT INTO sales(customer_id,total_amount,status,created_at) VALUES(?,?,'Selesai',?)");$d=$pdo->prepare('INSERT INTO sale_details(sale_id,product_id,qty,price,subtotal) VALUES(?,?,?,?,?)');
+for($i=1;$i<=$ns;$i++){$total=0;$lines=[];for($j=0,$n=random_int(1,4);$j<$n;$j++){$pid=$products[array_rand($products)];$price=random_int(5000,500000);$qty=random_int(1,5);$sub=$price*$qty;$total+=$sub;$lines[]=[$pid,$qty,$price,$sub];}$s->execute([$customers[array_rand($customers)],$total,date('Y-m-d H:i:s',time()-random_int(0,31536000))]);$sid=(int)$pdo->lastInsertId();foreach($lines as $l)$d->execute([$sid,$l[0],$l[1],$l[2],$l[3]]);if($i%1000===0){$pdo->commit();$pdo->beginTransaction();echo "Transaksi: $i\n";}}
+$pdo->commit();echo "Selesai: produk $np, pelanggan $nc, transaksi $ns\n";}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();fwrite(STDERR,$e->getMessage()."\n");exit(1);}

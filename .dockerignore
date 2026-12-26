@@ -1,0 +1,9 @@
+.git
+.env
+results
+evidence
+docs
+performance-test
+*.md
+*.zip
+comparison.csv

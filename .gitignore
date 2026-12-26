@@ -1,0 +1,6 @@
+.env
+.DS_Store
+results/*
+!results/.gitkeep
+evidence/*
+!evidence/.gitkeep
