@@ -30,7 +30,7 @@ for(const feature of ['dashboard','products','search','sales','reports']){
 for(const plot of ['p95-endpoint','p95-skenario']){
  image(plot,'10',out+'/'+plot+'.svg','visualisasi hasil k6',`<!doctype html><meta charset=utf-8><body>${fs.readFileSync(out+'/'+plot+'.svg','utf8')}`);
 }
-const functional='results/phase4/functional.tsv';
+const functional='results/phase4/functional-verified.tsv';
 panel('uji-transaksi-dan-cache','8.4–8.5',functional,fs.readFileSync(functional,'utf8'));
 for(const [id,section] of [['product_search','8.1'],['daily_sales','8.2'],['top_products','8.2']]){
  const file=sqlAfter+'/explain-analyze/'+id+'.txt';

@@ -63,3 +63,11 @@ Selesai pada 26 Desember 2026. MySQL 8.0.46 menjalankan EXPLAIN, EXPLAIN ANALYZE
 Kondisi General Log kembali ke `0 / FILE`. COUNT, definisi tabel dan indeks, serta checksum source tetap identik. Kelima endpoint lulus verifikasi pascauji.
 
 [Laporan Phase 3](PHASE3_REPORT.md), [hasil mentah](../results/phase3-20261226T090927Z/), [manifest 14 PNG](../evidence/phase3-20261226T090927Z/MANIFEST.tsv), dan [arsip](../phase-3-results.zip) tersedia.
+
+## Phase 4–6 — Optimasi, Retest dan Laporan Akhir
+
+Selesai pada 26 Desember 2026. Optimasi meliputi akses covering untuk pencarian produk dan laporan, agregasi detail sebelum JOIN nama produk, pemuatan opsi formulir sesuai halaman, dan cache kategori 60 detik dengan pemicu revisi. Uji transaksi dan cache lulus pada database uji yang dipulihkan dari snapshot. Dataset benchmark memiliki checksum yang sama sebelum dan sesudah.
+
+Delapan skenario retest valid selesai dengan exit code 0. Baseline mencatat p95 53,35 ms, 9,24 req/s, 0% error dan 1.700 dari 1.700 check lulus. Tiga skenario terdampak idle sleep diulang dengan pencegah sleep aktif. Laporan mencatat perbaikan dan regresi yang terukur.
+
+[Laporan akhir](FINAL_REPORT.md) · [Phase 4](PHASE4_REPORT.md) · [Phase 5](PHASE5_REPORT.md) · [Phase 6](PHASE6_REPORT.md) · [CSV](../comparison.csv) · [ZIP](../phase-4-6-results.zip)

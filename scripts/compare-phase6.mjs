@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [before, after, sqlBefore, sqlAfter] = process.argv.slice(2);
+const [before, after, sqlBefore, sqlAfter, retry] = process.argv.slice(2);
 const scenarios=['smoke','baseline','load-5vu','load-10vu','load-20vu','stress','spike','soak'];
 const features=['dashboard','products','search','sales','reports'];
+const afterRoot=scenario=>retry&&['load-5vu','stress','soak'].includes(scenario)?retry:after;
 const csv=['scope,scenario,entity,metric,unit,before,after,delta,delta_pct'];
 const comparison=new Map();
 const pct=(a,b)=>a===0?null:100*(b-a)/a;
@@ -21,7 +22,7 @@ function timings(m,feature){
 }
 const httpRows=[],endpointRows=[];
 for(const scenario of scenarios){
- const a=metrics(before,scenario),b=metrics(after,scenario);
+ const a=metrics(before,scenario),b=metrics(afterRoot(scenario),scenario);
  for(const feature of [null,...features]){
   const x=timings(a,feature),y=timings(b,feature);
   const pairs=x.map((v,i)=>record(feature?'endpoint':'http',scenario,feature??'all',
@@ -36,6 +37,7 @@ function loadStats(root,scenario) {
  const lines=fs.readFileSync(path.join(root,'profiling',scenario+'.csv'),'utf8').trim().split('\n').slice(1).map(l=>l.split(','));
  const containers=new Map();
  for(const row of lines){
+  if(Number(row[11])>5)throw Error('Sampling gap '+root+'/'+scenario+' '+row[11]+' seconds');
   const service=row[1].replace(/^.*-(app|db|phpmyadmin)-\d+$/,'$1');
   if(!containers.has(service))containers.set(service,new Map());
   const samples=containers.get(service);
@@ -45,7 +47,7 @@ function loadStats(root,scenario) {
 }
 const resource=[];
 for(const scenario of ['idle',...scenarios]){
- const a=loadStats(before,scenario), b=loadStats(after,scenario);
+ const a=loadStats(before,scenario), b=loadStats(afterRoot(scenario),scenario);
  for(const entity of ['app','db','phpmyadmin']){
   function measure(map){
    const rows=[...map.get(entity).values()];
@@ -99,7 +101,7 @@ ${content}</g></svg>\n`);
 }
 fs.mkdirSync('evidence/phase6',{recursive:true});
 plot('evidence/phase6/p95-endpoint.svg','P95 baseline per endpoint',[...comparison].map(([k,v])=>[k,...v]),'ms');
-plot('evidence/phase6/p95-skenario.svg','P95 per skenario',scenarios.map(s=>[s,timings(metrics(before,s))[1],timings(metrics(after,s))[1]]),'ms');
+plot('evidence/phase6/p95-skenario.svg','P95 per skenario',scenarios.map(s=>[s,timings(metrics(before,s))[1],timings(metrics(afterRoot(s),s))[1]]),'ms');
 const header='| Skenario | Avg ms (Δ%) | p95 ms (Δ%) | Req/s (Δ%) | Error % | Request | Check lulus |\n|---|---:|---:|---:|---:|---:|---:|';
 const endpointHeader=header.replace('| Avg','| Fitur | Avg').replace('|---|---:','|---|---|---:');
 console.log(JSON.stringify({
